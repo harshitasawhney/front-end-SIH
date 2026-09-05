@@ -1,24 +1,42 @@
-import { BrowserRouter, Routes, Route, Link } from 'react-router-dom'
-import Login from './pages/Login'
-import SkillAssessment from './pages/SkillAssessment'
-import Profile from './pages/Profile'
-import Browse from './pages/Browse'
-import Applications from './pages/Applications'
-import Portfolio from './pages/Portfolio'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
+
+// Auth
+import Login from './pages/auth/login'
+import Register from './pages/auth/register'
+
+// Student
+import StudentDashboard from './pages/student/studentDashboard'
+import Opportunities from './pages/student/opportunities'
+import Applications from './pages/student/applications'
+import SkillAssessment from './pages/student/skillAssessment'
+
+// Recruiter
+import RecruiterDashboard from './pages/recruiter/recruiterDashboard'
+import PostOpportunity from './pages/recruiter/postOpportunity'
+import CandidatePipeline from './pages/recruiter/candidatePipeline'
+
+// Institution
+import InstitutionDashboard from './pages/institution/institutionDashboard'
+import StudentDirectory from './pages/institution/studentDirectory'
 
 function App() {
   return (
     <BrowserRouter>
-      <nav>
-        <Link to="/">Login</Link> | <Link to="/assessment">Assessment</Link> | <Link to="/profile">Profile</Link> | <Link to="/browse">Browse</Link> | <Link to="/applications">Applications</Link> | <Link to="/portfolio">Portfolio</Link>
-      </nav>
       <Routes>
         <Route path="/" element={<Login />} />
-        <Route path="/assessment" element={<SkillAssessment />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/browse" element={<Browse />} />
-        <Route path="/applications" element={<Applications />} />
-        <Route path="/portfolio" element={<Portfolio />} />
+        <Route path="/register" element={<Register />} />
+
+        <Route path="/student/dashboard" element={<StudentDashboard />} />
+        <Route path="/student/opportunities" element={<Opportunities />} />
+        <Route path="/student/applications" element={<Applications />} />
+        <Route path="/student/skill-assessment" element={<SkillAssessment />} />
+
+        <Route path="/recruiter/dashboard" element={<RecruiterDashboard />} />
+        <Route path="/recruiter/post-opportunity" element={<PostOpportunity />} />
+        <Route path="/recruiter/candidates" element={<CandidatePipeline />} />
+
+        <Route path="/institution/dashboard" element={<InstitutionDashboard />} />
+        <Route path="/institution/students" element={<StudentDirectory />} />
       </Routes>
     </BrowserRouter>
   )
