@@ -1,3 +1,7 @@
+@import "tailwindcss";
+
+@layer base{
+
 :root {
   --text: #6b6375;
   --text-h: #08060d;
@@ -29,7 +33,7 @@
     font-size: 16px;
   }
 }
-
+}
 @media (prefers-color-scheme: dark) {
   :root {
     --text: #9ca3af;
