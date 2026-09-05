@@ -47,7 +47,6 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 bg-[#111827]/90 backdrop-blur-md border-b border-gray-800 px-6 py-3.5">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         
-        {/* Logo */}
         <Link to={isAuthenticated ? (user.role === 'student' ? '/student/dashboard' : `/${user.role}`) : '/login'} className="flex items-center gap-2.5">
           <div className="bg-brand-600 p-2 rounded-xl text-white shadow-lg shadow-brand-500/30">
             <Sparkles className="w-5 h-5" />
@@ -60,7 +59,6 @@ export default function Navbar() {
           </span>
         </Link>
 
-        {/* Authenticated Links for Logged In Role Only */}
         {isAuthenticated && (
           <nav className="hidden md:flex items-center gap-1 bg-gray-900/80 p-1.5 rounded-xl border border-gray-800">
             {getLinks().map((link) => {
@@ -82,7 +80,6 @@ export default function Navbar() {
           </nav>
         )}
 
-        {/* User Info & Logout or Login Button */}
         <div className="flex items-center gap-3">
           {isAuthenticated ? (
             <>

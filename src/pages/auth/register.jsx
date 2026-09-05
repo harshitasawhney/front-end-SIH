@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/authContext';
-import { GraduationCap, Briefcase, Building2, BookOpen, Sparkles, ArrowRight, ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { GraduationCap, Briefcase, Building2, BookOpen, Sparkles, ArrowRight, ArrowLeft, CheckCircle2, ShieldAlert, KeyRound } from 'lucide-react';
 
 export default function Register() {
   const navigate = useNavigate();
@@ -10,44 +10,49 @@ export default function Register() {
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
     name: '',
+    dob: '',
     email: '',
     password: '',
     confirmPassword: '',
     role: '',
-    organization: '',
   });
+  const [otp, setOtp] = useState(['', '', '', '']);
   const [error, setError] = useState('');
 
   const roles = [
     {
       id: 'student',
       title: 'Student',
-      description: 'Assess skills, discover internships, jobs, and build a verified portfolio.',
+      description: 'Assess skills, discover internships, jobs, and build a verified digital portfolio.',
       icon: GraduationCap,
+      badge: 'Instant Access'
     },
     {
       id: 'recruiter',
       title: 'Recruiter / Industry',
       description: 'Post opportunities, discover verified candidates with rule-based match scores.',
       icon: Briefcase,
+      badge: 'Requires Domain Verification'
     },
     {
       id: 'institution',
       title: 'Institution / College',
-      description: 'Track student placement readiness, skill trends, and departmental metrics.',
+      description: 'Track student placement readiness, departmental metrics, and curriculum gaps.',
       icon: Building2,
+      badge: 'Requires Official Domain'
     },
     {
       id: 'academic',
       title: 'Academic Professional',
-      description: 'Post mentorship & research openings and collaborate on live projects.',
+      description: 'Post mentorship & research assistantships and run joint workshops.',
       icon: BookOpen,
+      badge: 'Pending College Confirmation'
     },
   ];
 
-  const handleNextStep = (e) => {
+  const handleStep1Submit = (e) => {
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.password) {
+    if (!formData.name || !formData.dob || !formData.email || !formData.password) {
       setError('Please fill in all required fields.');
       return;
     }
@@ -63,35 +68,59 @@ export default function Register() {
     setFormData((prev) => ({ ...prev, role: roleId }));
   };
 
-  const handleSubmit = () => {
+  const handleStep2Submit = () => {
     if (!formData.role) {
-      setError('Please select your role to proceed.');
+      setError('Please select a role to proceed.');
       return;
     }
+    setError('');
+    setStep(3); // Go to Email Verification (Section 4.3 mandatory rule)
+  };
+
+  const handleOtpChange = (index, value) => {
+    if (value.length > 1) return;
+    const newOtp = [...otp];
+    newOtp[index] = value;
+    setOtp(newOtp);
+    // Auto-focus next input
+    if (value && index < 3) {
+      document.getElementById(`otp-${index + 1}`)?.focus();
+    }
+  };
+
+  const handleFinalVerification = () => {
+    const enteredOtp = otp.join('');
+    if (enteredOtp.length < 4) {
+      setError('Please enter the 4-digit verification code sent to your email.');
+      return;
+    }
+    // Complete registration
     register(formData);
-    // Direct redirect to their respective portal
-    if (formData.role === 'student') navigate('/student/assessment');
-    else if (formData.role === 'recruiter') navigate('/recruiter');
-    else if (formData.role === 'institution') navigate('/institution');
-    else navigate('/academic');
+
+    // Provide role-specific transition
+    alert(`Account created successfully as ${formData.role.toUpperCase()}!`);
   };
 
   return (
     <div className="min-h-[85vh] flex items-center justify-center py-10 px-4">
       <div className="w-full max-w-2xl bg-gray-900 border border-gray-800 rounded-2xl p-8 shadow-2xl">
         
-        {/* Header */}
+        {/* Step Indicator Header */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 bg-brand-950 border border-brand-800/60 text-brand-300 text-xs px-3 py-1 rounded-full mb-3">
-            <Sparkles className="w-3.5 h-3.5" /> Step {step} of 2
+            <Sparkles className="w-3.5 h-3.5" /> Step {step} of 3: {
+              step === 1 ? 'Basic Information' : step === 2 ? 'Role Selection' : 'Email & Identity Verification'
+            }
           </div>
           <h2 className="text-2xl font-bold text-white tracking-tight">
-            {step === 1 ? 'Create Your SkillBridge Account' : 'Choose Your Role'}
+            {step === 1 && 'Create Your SkillBridge Account'}
+            {step === 2 && 'What Best Describes You?'}
+            {step === 3 && 'Verify Your Identity'}
           </h2>
           <p className="text-sm text-gray-400 mt-1">
-            {step === 1 
-              ? 'Enter your credentials to get started.' 
-              : 'Select how you want to participate on the platform.'}
+            {step === 1 && 'Enter your basic details to set up your account.'}
+            {step === 2 && 'Select your role on the platform. Selected card gets a purple highlight.'}
+            {step === 3 && `We sent a 4-digit verification code to ${formData.email || 'your email'}.`}
           </p>
         </div>
 
@@ -101,21 +130,36 @@ export default function Register() {
           </div>
         )}
 
-        {/* STEP 1: Basic Information */}
+        {/* STEP 1: Basic Info with DOB */}
         {step === 1 && (
-          <form onSubmit={handleNextStep} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">
-                Full Name
-              </label>
-              <input
-                type="text"
-                required
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                placeholder="e.g. Ishan Sharma"
-                className="w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
-              />
+          <form onSubmit={handleStep1Submit} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">
+                  Full Name
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  placeholder="e.g. Ishan Sharma"
+                  className="w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-brand-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">
+                  Date of Birth
+                </label>
+                <input
+                  type="date"
+                  required
+                  value={formData.dob}
+                  onChange={(e) => setFormData({ ...formData, dob: e.target.value })}
+                  className="w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-brand-500"
+                />
+              </div>
             </div>
 
             <div>
@@ -127,12 +171,12 @@ export default function Register() {
                 required
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                placeholder="e.g. ishan@college.edu or work@company.com"
-                className="w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
+                placeholder="e.g. name@college.edu or work@company.com"
+                className="w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-brand-500"
               />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">
                   Password
@@ -143,9 +187,10 @@ export default function Register() {
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   placeholder="••••••••"
-                  className="w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
+                  className="w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-brand-500"
                 />
               </div>
+
               <div>
                 <label className="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">
                   Confirm Password
@@ -156,7 +201,7 @@ export default function Register() {
                   value={formData.confirmPassword}
                   onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
                   placeholder="••••••••"
-                  className="w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
+                  className="w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-brand-500"
                 />
               </div>
             </div>
@@ -170,7 +215,7 @@ export default function Register() {
           </form>
         )}
 
-        {/* STEP 2: Role Selection (4 Purple Cards) */}
+        {/* STEP 2: 4 Purple Cards */}
         {step === 2 && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -194,7 +239,10 @@ export default function Register() {
                       <Icon className="w-6 h-6" />
                     </div>
                     <h3 className="text-base font-bold text-white mb-1">{r.title}</h3>
-                    <p className="text-xs text-gray-400 leading-relaxed">{r.description}</p>
+                    <p className="text-xs text-gray-400 leading-relaxed mb-3">{r.description}</p>
+                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-gray-900 border border-gray-800 text-gray-400">
+                      {r.badge}
+                    </span>
                   </div>
                 );
               })}
@@ -210,10 +258,66 @@ export default function Register() {
               </button>
               <button
                 type="button"
-                onClick={handleSubmit}
+                onClick={handleStep2Submit}
                 className="bg-brand-600 hover:bg-brand-500 text-white font-semibold px-6 py-2.5 rounded-xl transition shadow-lg shadow-brand-600/30 flex items-center gap-2"
               >
-                Complete Registration <CheckCircle2 className="w-4 h-4" />
+                Proceed to Verification <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* STEP 3: Mandatory Email Verification + KYC Notice */}
+        {step === 3 && (
+          <div className="space-y-6 text-center">
+            <div className="p-4 bg-brand-950/40 border border-brand-800/40 rounded-2xl inline-block mb-2">
+              <KeyRound className="w-8 h-8 text-brand-400 mx-auto" />
+            </div>
+
+            <p className="text-sm text-gray-300">
+              Enter the 4-digit code sent to <span className="text-brand-400 font-semibold">{formData.email}</span>
+            </p>
+
+            {/* OTP Input Boxes */}
+            <div className="flex justify-center gap-3 my-4">
+              {otp.map((digit, idx) => (
+                <input
+                  key={idx}
+                  id={`otp-${idx}`}
+                  type="text"
+                  maxLength={1}
+                  value={digit}
+                  onChange={(e) => handleOtpChange(idx, e.target.value)}
+                  className="w-12 h-12 text-center text-xl font-bold bg-gray-950 border border-gray-800 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl text-white outline-none"
+                />
+              ))}
+            </div>
+
+            {/* Role-Specific Security Warning Notice (Section 4.3 & 9.3) */}
+            {formData.role !== 'student' && (
+              <div className="p-4 bg-amber-950/30 border border-amber-800/50 rounded-xl text-left flex items-start gap-3">
+                <ShieldAlert className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+                <div className="text-xs text-amber-200">
+                  <p className="font-semibold text-amber-300 mb-0.5">Verification Gate (Anti-Fraud)</p>
+                  As a <span className="capitalize font-bold text-white">{formData.role}</span>, your account will be created with an <span className="font-bold">Unverified</span> status until official domain/admin verification is completed.
+                </div>
+              </div>
+            )}
+
+            <div className="flex items-center justify-between pt-4 border-t border-gray-800">
+              <button
+                type="button"
+                onClick={() => setStep(2)}
+                className="text-gray-400 hover:text-white text-sm font-medium flex items-center gap-1.5"
+              >
+                <ArrowLeft className="w-4 h-4" /> Change Role
+              </button>
+              <button
+                type="button"
+                onClick={handleFinalVerification}
+                className="bg-brand-600 hover:bg-brand-500 text-white font-semibold px-6 py-2.5 rounded-xl transition shadow-lg shadow-brand-600/30 flex items-center gap-2"
+              >
+                Verify & Enter Portal <CheckCircle2 className="w-4 h-4" />
               </button>
             </div>
           </div>

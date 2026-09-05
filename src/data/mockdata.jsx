@@ -1,5 +1,3 @@
-// Shared mock data for SkillBridge SIH Prototype
-
 export const mockCurrentUser = {
   id: "std_101",
   name: "Ishan Sharma",
